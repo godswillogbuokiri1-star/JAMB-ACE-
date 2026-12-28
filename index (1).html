@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMB 2027 Prep | Examiner's Challenge</title>
+<style>
+:root{--navy:#142b49;--blue:#245b9e;--pale:#edf4fc;--ink:#182333;--muted:#64748b;--green:#168451;--red:#b83232;--line:#dce4ee}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(125deg,#10243d,#245b9e);color:white;padding:30px 18px 26px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}header h1{margin:0 0 6px;font-size:clamp(25px,5vw,38px)}header p{margin:0;color:#dbeafe}
+main{padding:22px 0 50px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:0 5px 20px #1c35500a}
+h2{margin:0 0 12px;font-size:21px}.muted{color:var(--muted);font-size:14px}
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.subject{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;cursor:pointer;font:inherit}.subject strong{display:block}.subject.active{border:2px solid var(--blue);background:var(--pale)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:15px}select,button{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:white;color:var(--ink)}button{cursor:pointer}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.45;cursor:not-allowed}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.pill{background:var(--pale);color:var(--blue);padding:5px 10px;border-radius:99px;font-size:13px;font-weight:650}
+.progress{height:8px;background:#e8edf4;border-radius:99px;overflow:hidden;margin:14px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.question{font-size:19px;font-weight:650;margin:20px 0 16px}.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white}.option .letter{font-weight:750;color:var(--blue);min-width:22px}.option.selected{border:2px solid var(--blue);background:var(--pale)}.option.correct{border:2px solid var(--green);background:#eefaf3}.option.wrong{border:2px solid var(--red);background:#fff2f2}
+.feedback{margin-top:16px;padding:15px;border-radius:12px;background:#f2f6fb;border-left:4px solid var(--blue)}.feedback.good{border-left-color:var(--green)}.feedback.bad{border-left-color:var(--red)}
+.navgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}.navgrid button{padding:7px 0;font-size:13px}.navgrid button.done{background:#e7f5ed;border-color:#a9d9bd}.navgrid button.current{outline:2px solid var(--blue)}
+.hidden{display:none}.resultbig{font-size:34px;font-weight:800;color:var(--blue)}footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}.video-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.video-card h3{font-size:16px;margin:7px 0}.video-card p{font-size:13px;color:var(--muted);margin:5px 0 10px}.video-frame{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;background:#e8edf4}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.video-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.video-links a{font-size:13px;color:var(--blue);font-weight:650}@media(max-width:560px){.subjects{grid-template-columns:1fr}.navgrid{grid-template-columns:repeat(5,1fr)}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>JAMB PREP 2027</h1><p>Examiner's Challenge · Learn the concept, spot the trap, improve your score.</p></div></header>
+<main class="wrap">
+<section class="panel" id="setup">
+<h2>Choose your subject</h2>
+<p class="muted">20 original JAMB-style practice questions per subject. These are practice questions, not leaked or predicted official questions.</p>
+<div class="subjects">
+<button class="subject active" data-sub="Biology"><strong>Biology</strong><span class="muted">20 questions · Living systems</span></button>
+<button class="subject" data-sub="Chemistry"><strong>Chemistry</strong><span class="muted">20 questions · Reactions & calculations</span></button>
+<button class="subject" data-sub="Physics"><strong>Physics</strong><span class="muted">20 questions · Principles & application</span></button>
+</div>
+<div class="controls"><label>Mode <select id="mode"><option value="instant">Practice: explain after each answer</option><option value="exam">Exam: reveal explanations at the end</option></select></label><button class="primary" id="start">Start CBT</button><button id="openVideos">Open video classroom</button><button id="openHistory">My study history</button></div>
+<p class="muted">Your completed CBT scores are saved in this browser on this device, so you can return to review them later. They are not synced to another phone or browser.</p>
+</section>
+
+<section class="panel hidden" id="history">
+<div class="topline"><div><h2 style="margin:0">My study history</h2><p class="muted" style="margin:4px 0 0">A record of your completed practice sessions on this device.</p></div><button id="historyBack">Back to dashboard</button></div>
+<div id="historySummary" class="feedback"></div>
+<div id="historyRows"></div>
+<div class="controls"><button id="clearHistory">Clear saved history</button></div>
+<p class="muted">History is stored locally in this browser. Clearing browser data, changing browsers, or using another device may make it unavailable.</p>
+</section>
+
+<section class="panel hidden" id="videos">
+<div class="topline"><div><h2 style="margin:0">Video classroom</h2><p class="muted" style="margin:4px 0 0">Topic-linked lessons from educational creators and learning sites.</p></div><button id="backSetup">Back to CBT</button></div>
+<p class="muted">Videos are embedded from their original YouTube channels where available. They are not copied or re-uploaded. An internet connection is needed to stream them. Use the full lesson links to explore more topics.</p>
+<div class="subjects" style="margin:15px 0">
+<button class="subject active" data-vsubject="Biology"><strong>Biology</strong><span class="muted">Cells, life processes, ecology</span></button>
+<button class="subject" data-vsubject="Chemistry"><strong>Chemistry</strong><span class="muted">Mole concept, electrolysis</span></button>
+<button class="subject" data-vsubject="Physics"><strong>Physics</strong><span class="muted">Waves and related topics</span></button>
+</div>
+<div id="videoContent"></div>
+<div class="feedback"><strong>How to study with a video</strong><p>1. Read the topic in your notes first. 2. Watch actively and pause to solve examples. 3. Write down confusing points. 4. Return to the CBT and attempt related questions.</p></div>
+</section>
+
+<section class="panel hidden" id="quiz">
+<div class="topline"><strong id="subjectName">Biology</strong><span class="pill" id="counter">Question 1 of 20</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="topline"><span class="muted" id="topic"></span><span class="muted" id="answered">0 answered</span></div>
+<div class="question" id="qtext"></div>
+<div class="options" id="options"></div>
+<div id="feedback" class="hidden"></div>
+<div class="controls"><button id="prev">Previous</button><button id="next" class="primary">Next question</button><button id="finish">Submit CBT</button></div>
+<h3 style="margin:22px 0 5px;font-size:15px">Question navigator</h3><div class="navgrid" id="nav"></div>
+</section>
+<section class="panel hidden" id="results">
+<h2>Examination result</h2><div class="resultbig" id="score"></div><p id="summary"></p><div id="review"></div>
+<div class="controls"><button class="primary" id="again">Try another subject</button></div>
+</section>
+</main>
+<footer>Built for learning · Read every explanation and keep an error notebook. No practice site can guarantee the exact questions that will appear in JAMB.</footer>
+<script>
+const bank={
+Biology:[
+["A plant cell is placed in a concentrated salt solution. What is most likely to happen?","The cell becomes turgid","The cell loses water by osmosis","The cell gains water by osmosis","The cell wall shrinks away from the cytoplasm","B","Water moves from the cell's more dilute cell sap to the more concentrated external solution through a selectively permeable membrane. The cell membrane/cytoplasm pulls away from the wall during plasmolysis; the wall itself does not shrink.","Trap: option D sounds familiar, but it is the protoplast that pulls away from the cell wall." ,"Cell transport"],
+["Which part of the nephron is chiefly responsible for reabsorbing most filtered glucose and amino acids?","Bowman's capsule","Glomerulus","Proximal convoluted tubule","Collecting duct","C","The proximal convoluted tubule reabsorbs nearly all glucose and amino acids under normal conditions, along with much water and salts.","Trap: filtration occurs at the glomerulus into Bowman's capsule; reabsorption is a different process.","Excretion"],
+["Producers contain 20,000 kJ of energy. If about 10% passes to each next trophic level, how much reaches secondary consumers?","2,000 kJ","200 kJ","20 kJ","10,000 kJ","B","Primary consumers receive about 2,000 kJ; secondary consumers receive about 10% of that, which is 200 kJ.","Trap: count two transfers from producers to secondary consumers.","Ecology"],
+["Which organism can photosynthesise but can also feed heterotrophically under suitable conditions?","Rhizopus","Euglena","Amoeba","Plasmodium","B","Euglena has chloroplasts and can photosynthesise in light, but can also obtain nutrients heterotrophically in suitable conditions.","Trap: not every unicellular organism is an animal-like protozoan.","Classification"],
+["The main advantage of double circulation in mammals is that it","allows blood to pass through the heart only once per complete circuit","keeps pulmonary and systemic circuits separate and supports efficient pressure","stops blood from entering the lungs","makes all blood move at the same pressure","B","Double circulation separates pulmonary and systemic circulation, allowing efficient oxygenation and suitable pressure in the body and lungs.","Trap: blood passes through the heart twice in one complete circuit, not once.","Transport"],
+["A heterozygous tall plant (Tt) is crossed with another heterozygous tall plant (Tt). What is the probability of a dwarf offspring?","1/4","1/2","3/4","1","A","The cross gives TT, Tt, Tt and tt. Only tt is dwarf, so the probability is 1/4.","Trap: 3/4 is the probability of tall offspring, not dwarf.","Genetics"],
+["Which process removes carbon dioxide from the atmosphere?","Respiration","Combustion","Photosynthesis","Decomposition","C","Photosynthetic organisms use carbon dioxide to make organic compounds, releasing oxygen.","Trap: respiration, combustion and decomposition generally release carbon dioxide.","Ecology"],
+["Opening and closing of stomata are controlled directly by changes in the turgidity of","palisade cells","guard cells","xylem vessels","root hair cells","B","When guard cells become turgid, the stomatal pore generally opens; when they lose turgor, it closes.","Trap: surrounding epidermal cells are not the main regulators.","Plant physiology"],
+["Which is not a defining characteristic of living organisms?","Respiration","Excretion","Crystallisation","Sensitivity","C","Crystallisation can occur in non-living materials and is not a defining life process.","Trap: reproduction is not possible for every individual, but it is a characteristic of living species.","Characteristics of life"],
+["The structure that helps prevent food from entering the trachea during swallowing is the","diaphragm","epiglottis","alveolus","bronchiole","B","The epiglottis helps cover the entrance to the larynx during swallowing, directing food towards the oesophagus.","Trap: the larynx is the voice box; the epiglottis is the flap-like structure.","Human physiology"],
+["Which blood component is most directly involved in blood clotting?","Red blood cells","White blood cells","Platelets","Plasma water","C","Platelets help form a plug and initiate processes that lead to clot formation.","Trap: plasma carries clotting proteins, but platelets are the formed elements most directly associated with the initial plug.","Transport"],
+["Considering the ABO blood group system only, a person with group AB can receive red blood cells from","A only","B only","O only","A, B, AB and O","D","A person with AB blood has both A and B antigens and, in the basic ABO system, does not have anti-A or anti-B antibodies.","Trap: this answer is for ABO compatibility only; real transfusions also require Rh and crossmatching.","Genetics"],
+["The structural and functional unit of the nervous system is the","nephron","neuron","alveolus","vill us","B","A neuron is a specialised cell that receives and transmits nerve impulses.","Trap: nephron is the kidney's functional unit; alveolus is involved in gas exchange.","Coordination"],
+["Which is an example of mutualism?","Tapeworm in a human intestine","Tick feeding on a dog","Alga and fungus in a lichen","Lion feeding on an antelope","C","In a lichen, the photosynthetic partner provides organic nutrients while the fungus provides protection and helps retain water.","Trap: mutualism benefits both partners; parasitism benefits one at the other's expense.","Ecology"],
+["The immediate energy currency used by most cells is","DNA","ATP","cellulose","carbon dioxide","B","ATP supplies usable energy for many cellular processes when its terminal phosphate group is hydrolysed.","Trap: glucose is an energy source, but ATP is the immediate energy currency.","Cell biology"],
+["Which event is characteristic of meiosis and not ordinary mitosis?","DNA replication before division","Chromosome condensation","Crossing over between homologous chromosomes","Spindle formation","C","Crossing over occurs between non-sister chromatids of homologous chromosomes during prophase I of meiosis.","Trap: several other listed events occur in both mitosis and meiosis.","Cell division"],
+["Which hormone lowers blood glucose concentration?","Adrenaline","Insulin","Glucagon","Thyroxine","B","Insulin promotes glucose uptake and storage, lowering blood glucose concentration.","Trap: glucagon generally raises blood glucose.","Hormones"],
+["In flowering plants, fertilisation occurs when","pollen lands on the stigma","a male gamete fuses with the egg cell in the ovule","the anther releases pollen","the ovary becomes a fruit","B","Fertilisation is the fusion of the male and female gamete nuclei; pollination happens earlier.","Trap: pollination and fertilisation are not the same event.","Reproduction"],
+["Which condition generally increases the rate of transpiration?","High humidity","Low air movement","High wind speed","Complete darkness","C","Wind removes the humid boundary layer around a leaf, maintaining a diffusion gradient for water vapour.","Trap: high humidity usually reduces the water-vapour gradient.","Plant physiology"],
+["Antibiotic resistance becoming more common in a bacterial population is best explained by","bacteria deliberately changing genes when exposed","natural selection acting on heritable variation","all bacteria changing in exactly the same way","antibiotics teaching bacteria how to resist","B","Resistant variants survive and reproduce more successfully when an antibiotic is present, increasing the frequency of resistance in the population.","Trap: antibiotics select resistant bacteria; they do not intentionally teach bacteria.","Evolution"]
+],
+Chemistry:[
+["An atom contains 17 protons and 18 neutrons. What is its mass number?","17","18","35","36","C","Mass number = number of protons + number of neutrons = 17 + 18 = 35.","Trap: atomic number is 17; mass number includes neutrons.","Atomic structure"],
+["Which element has the highest electronegativity?","Sodium","Chlorine","Fluorine","Potassium","C","Fluorine is the most electronegative element; it attracts shared bonding electrons most strongly.","Trap: chlorine is also highly electronegative, but fluorine is higher.","Periodic trends"],
+["A bond formed by sharing electron pairs between atoms is","ionic","covalent","metallic","hydrogen","B","A covalent bond forms when atoms share one or more pairs of electrons.","Trap: ionic bonding involves electron transfer and electrostatic attraction between ions.","Chemical bonding"],
+["What volume is occupied by 0.5 mol of an ideal gas at STP, using 22.4 dm³ mol⁻¹?","5.6 dm³","11.2 dm³","22.4 dm³","44.8 dm³","B","Volume = amount × molar gas volume = 0.5 × 22.4 = 11.2 dm³.","Trap: 22.4 dm³ is the volume of one mole under the stated conditions.","Mole concept"],
+["Which gas turns moist red litmus paper blue?","Hydrogen chloride","Ammonia","Carbon dioxide","Sulphur dioxide","B","Ammonia dissolves in moisture to form an alkaline solution, turning moist red litmus blue.","Trap: the paper must be moist for the gas to show its acid-base behaviour clearly.","Acids and bases"],
+["What is the oxidation number of sulphur in H₂SO₄?","+2","+4","+6","−2","C","Let sulphur be x: 2(+1) + x + 4(−2) = 0, so x = +6.","Trap: remember oxygen is usually −2 and hydrogen +1 in this compound.","Redox"],
+["Which statement about isotopes is correct?","They have different proton numbers","They have the same mass number","They have the same proton number but different neutron numbers","They always have different chemical properties","C","Isotopes are atoms of the same element, so they have the same proton number but different neutron numbers.","Trap: their chemical behaviour is generally very similar because their electron arrangements are the same.","Atomic structure"],
+["During electrolysis of concentrated aqueous sodium chloride with inert electrodes, the main anode product is","hydrogen","oxygen","chlorine","nitrogen","C","Chloride ions are preferentially discharged at the anode in concentrated brine, producing chlorine gas.","Trap: dilute sodium chloride can give oxygen at the anode under common school-level conditions.","Electrolysis"],
+["Which change generally increases reaction rate?","Lowering temperature","Reducing exposed surface area","Increasing reactant concentration","Removing a catalyst","C","Higher concentration usually means more frequent effective collisions per unit time.","Trap: distinguish the rate of reaction from the final amount of product.","Rates of reaction"],
+["A catalyst increases reaction rate mainly by","increasing the heat released","providing an alternative pathway with lower activation energy","increasing product concentration at equilibrium","being permanently consumed","B","A catalyst offers an alternative reaction pathway with lower activation energy and is regenerated overall.","Trap: a catalyst changes how quickly equilibrium is reached, not the equilibrium position itself.","Rates of reaction"],
+["Which formula represents an alkene?","C₂H₆","C₂H₄","C₂H₂","CH₄","B","Ethene, C₂H₄, contains a carbon-carbon double bond and is an alkene.","Trap: C₂H₂ is an alkyne; C₂H₆ is an alkane.","Organic chemistry"],
+["A compound contains 40% carbon, 6.7% hydrogen and 53.3% oxygen by mass. What is its empirical formula? (C=12, H=1, O=16)","CH₂O","C₂H₄O₂","CHO","C₂H₂O","A","Assume 100 g: C = 40/12 ≈ 3.33; H = 6.7/1 = 6.7; O = 53.3/16 ≈ 3.33. Divide by 3.33 to get 1:2:1.","Trap: C₂H₄O₂ is a possible molecular formula, not the simplest ratio.","Stoichiometry"],
+["Temporary hardness of water can be removed by","filtration","boiling","adding common salt","adding sand","B","Boiling decomposes soluble calcium and magnesium hydrogencarbonates, allowing insoluble deposits to form.","Trap: filtration alone does not remove dissolved ions causing hardness.","Water"],
+["Which metal is extracted mainly by electrolysis because it is very reactive?","Copper","Iron","Aluminium","Silver","C","Aluminium is extracted from purified alumina by electrolysis because carbon reduction is not suitable for extracting it economically.","Trap: iron is commonly extracted by chemical reduction in a blast furnace.","Metals"],
+["Which functional group is present in ethanol?","−COOH","−OH","−CHO","−COO−","B","Ethanol is an alcohol and contains the hydroxyl functional group, −OH.","Trap: −COOH is the carboxyl group in carboxylic acids.","Organic chemistry"],
+["An acid reacts with a carbonate to produce","salt, hydrogen and water","salt, carbon dioxide and water","salt and oxygen","hydrogen and oxygen","B","Acid + carbonate → salt + water + carbon dioxide.","Trap: acid + reactive metal usually produces hydrogen, not acid + carbonate.","Acids and salts"],
+["At dynamic equilibrium in a closed reversible system","the forward reaction stops","the backward reaction stops","forward and backward reaction rates are equal","reactant and product concentrations must be equal","C","Both reactions continue at equal rates, so concentrations remain constant at equilibrium.","Trap: constant concentrations do not mean equal concentrations or stopped reactions.","Equilibrium"],
+["What mass is 0.5 mol of CaCO₃? (Ca=40, C=12, O=16)","25 g","50 g","75 g","100 g","B","Molar mass = 40 + 12 + 48 = 100 g mol⁻¹. Mass = 0.5 × 100 = 50 g.","Trap: calculate the full molar mass before multiplying by the number of moles.","Mole concept"],
+["Which substance conducts electricity when molten but not when solid?","Sugar","Sodium chloride","Ethanol","Distilled water","B","Solid sodium chloride has ions fixed in a lattice; when molten, ions can move and carry charge.","Trap: ionic compounds need mobile ions to conduct electricity.","Chemical bonding"],
+["In Zn + CuSO₄ → ZnSO₄ + Cu, which statement is correct?","Zinc is reduced","Copper is oxidised","Zinc is oxidised","Both metals are reduced","C","Zinc changes from oxidation state 0 to +2, so it loses electrons and is oxidised. Copper ions are reduced to copper metal.","Trap: identify which species loses electrons rather than guessing from the equation's direction.","Redox"]
+],
+Physics:[
+["A body moves 20 m east and then 15 m west. What is its displacement?","35 m east","5 m east","5 m west","35 m west","B","Taking east as positive: displacement = +20 − 15 = +5 m, so 5 m east.","Trap: 35 m is the total distance, not displacement.","Motion"],
+["A car accelerates uniformly from rest to 20 m/s in 5 s. Find its acceleration.","2 m/s²","4 m/s²","5 m/s²","10 m/s²","B","Acceleration = change in velocity / time = (20 − 0)/5 = 4 m/s².","Trap: do not divide the final velocity by an unrelated value; use change in velocity.","Motion"],
+["For a freely falling body near Earth's surface in a vacuum, which quantity is approximately constant?","Velocity","Acceleration","Momentum","Kinetic energy","B","The acceleration due to gravity is approximately constant near Earth's surface when air resistance is absent.","Trap: velocity, momentum and kinetic energy change during the fall.","Motion"],
+["The area under a velocity-time graph represents","acceleration","force","displacement","power","C","Area under a velocity-time graph gives displacement; signed area accounts for direction.","Trap: the gradient, not the area, gives acceleration.","Graphs"],
+["A 4 kg body moves at 5 m/s. What is its momentum?","0.8 kg m/s","9 kg m/s","20 kg m/s","25 kg m/s","C","Momentum = mass × velocity = 4 × 5 = 20 kg m/s.","Trap: momentum is not mass divided by velocity.","Mechanics"],
+["The centre of gravity of a uniform rectangular lamina is at","one corner","the midpoint of one side","the intersection of its diagonals","always outside the lamina","C","For a uniform rectangle, symmetry places its centre of gravity at the intersection of its diagonals.","Trap: this result assumes a uniform lamina.","Moments"],
+["A machine has mechanical advantage 4 and velocity ratio 5. Its efficiency is","20%","40%","80%","125%","C","Efficiency = (MA/VR) × 100% = (4/5) × 100% = 80%.","Trap: efficiency cannot exceed 100% for a real machine.","Machines"],
+["Which change increases the pressure exerted by a solid if its contact area stays constant?","Increasing contact area","Reducing the force","Increasing the force","Reducing both force and area by the same factor","C","Pressure = force/area. With area constant, increasing force increases pressure.","Trap: pressure depends on both force and area; hold one constant as stated.","Pressure"],
+["When water is heated from 0°C to 4°C, its volume","increases continuously","decreases","remains constant","first decreases then increases","B","Water contracts as it warms from 0°C to 4°C, reaching maximum density and minimum volume at about 4°C.","Trap: water shows anomalous expansion in this temperature range.","Thermal physics"],
+["The heat needed to raise the temperature of unit mass of a substance by one kelvin is its","latent heat","specific heat capacity","thermal conductivity","heat capacity","B","Specific heat capacity is the heat energy required per unit mass per degree of temperature rise.","Trap: heat capacity refers to the whole object, not per unit mass.","Heat"],
+["Two waves travel at the same speed. Wave A has twice the frequency of wave B. The wavelength of A is","twice B's wavelength","four times B's wavelength","half B's wavelength","equal to B's wavelength","C","Using v = fλ, if speed is constant and frequency doubles, wavelength halves.","Trap: frequency and wavelength are inversely proportional at constant wave speed.","Waves"],
+["An object is beyond the centre of curvature of a concave mirror. Its image is","virtual, erect and magnified","real, inverted and diminished","virtual, inverted and diminished","real, erect and magnified","B","For an object beyond C, a concave mirror forms a real, inverted, diminished image between F and C.","Trap: memorise image position and nature for each object location.","Optics"],
+["Which electromagnetic wave has the shortest wavelength?","Radio waves","Infrared rays","X-rays","Gamma rays","D","Gamma rays have the shortest wavelength and highest frequency in the electromagnetic spectrum.","Trap: X-rays are short wavelength too, but gamma rays are shorter.","Waves"],
+["A 12 V battery is connected across a 4 Ω resistor. What current flows?","2 A","3 A","4 A","48 A","B","Ohm's law: I = V/R = 12/4 = 3 A.","Trap: multiplying V by R gives the wrong relationship and units.","Electricity"],
+["Resistors of 2 Ω, 3 Ω and 5 Ω are connected in series. Find their total resistance.","1 Ω","5 Ω","10 Ω","30 Ω","C","In series, resistances add: 2 + 3 + 5 = 10 Ω.","Trap: multiplication is not the series rule; parallel resistance uses reciprocals.","Electricity"],
+["As temperature increases, the resistance of an intrinsic semiconductor generally","increases","decreases","remains constant","becomes infinite","B","Heating creates more electron-hole pairs, increasing charge-carrier concentration and generally reducing resistance.","Trap: this is opposite to the usual behaviour of metallic conductors.","Semiconductors"],
+["In a purely capacitive AC circuit, current","lags voltage by 90°","leads voltage by 90°","is in phase with voltage","is always zero","B","For an ideal capacitor, current leads voltage by a quarter cycle (90°).","Trap: in a pure inductor, current lags voltage by 90°.","AC circuits"],
+["An alternating current has a peak value of 10 A. Its RMS value is approximately","5.0 A","7.07 A","10.0 A","14.14 A","B","For a sinusoidal current, I(rms) = I₀/√2 = 10/1.414 ≈ 7.07 A.","Trap: peak and RMS values are not the same.","AC circuits"],
+["Two point charges are separated by distance r. If the distance is doubled, the electrostatic force becomes","twice as large","four times as large","half as large","one-quarter as large","D","Coulomb's law gives F proportional to 1/r². Doubling distance makes force 1/4 of its original value.","Trap: the inverse-square relationship means the distance factor is squared.","Electrostatics"],
+["A charged capacitor stores energy mainly in","a magnetic field","chemical bonds","an electric field","the motion of its plates","C","Energy is stored in the electric field between the capacitor's plates.","Trap: an inductor stores energy in a magnetic field.","Capacitors"]
+]};
+
+const videoLibrary = {
+ Biology: {
+  cards: [
+   {title:"Characteristics of Living Things",by:"O3SCHOOLS",id:"x50_O-BWQUY",desc:"Life processes, living and non-living things, and common JAMB question traps.",link:"https://www.youtube.com/watch?v=x50_O-BWQUY"},
+   {title:"Biology topic-by-topic lesson series",by:"O3SCHOOLS",id:null,desc:"A wider sequence covering classification, organisms, ecology and other syllabus areas.",link:"https://o3schools.com/jamb-biology-exam-lessons/"},
+   {title:"Biology topic videos",by:"Myschool Classroom",id:null,desc:"Browse lessons by topic and use the related videos to reinforce your reading.",link:"https://myschool.ng/classroom/topic-videos?subject=biology"}
+  ]
+ },
+ Chemistry: {
+  cards: [
+   {title:"Mole Concept with solved JAMB questions",by:"Ajaks Tutorials",id:"9x3qCfWr_wk",desc:"Moles, relative formula mass and worked UTME-style calculations.",link:"https://www.youtube.com/watch?v=9x3qCfWr_wk"},
+   {title:"Electrolysis: JAMB Chemistry",by:"FlashLearners",id:"-oiMDKZVPEk",desc:"Electrodes, ion discharge, brine and electrolysis calculations.",link:"https://flashlearners.com/jamb-electrolysis/"},
+   {title:"Full Chemistry topic course",by:"Delzy Academy",id:null,desc:"A structured course with lessons and worked past-question practice. Check which lessons are freely available.",link:"https://delzyacademy.com/courses/01a0f7c6-e091-712d-b28d-49f11cf2950e"}
+  ]
+ },
+ Physics: {
+  cards: [
+   {title:"Waves: JAMB Physics questions",by:"FlashLearners",id:"Ixp_07JuEpc",desc:"Wave properties, frequency, wavelength, sound and calculations.",link:"https://flashlearners.com/jamb-waves-physics-questions/"},
+   {title:"Physics topic-by-topic lesson series",by:"O3SCHOOLS",id:null,desc:"Lessons across mechanics, heat, waves, light, electricity and electronics.",link:"https://o3schools.com/jamb-physics-exam-lessons/"},
+   {title:"Physics topic videos",by:"Myschool Classroom",id:null,desc:"Browse videos on motion, electricity, semiconductors, electromagnetic fields and more.",link:"https://myschool.ng/classroom/topic-videos?subject=physics"}
+  ]
+ },
+ English: {
+  cards: [
+   {title:"JAMB English examination structure",by:"O3SCHOOLS",id:"qMsl2-48kwk",desc:"Comprehension, lexis and structure, oral English and examination approach.",link:"https://www.youtube.com/watch?v=qMsl2-48kwk"},
+   {title:"Use of English video lessons",by:"FlashLearners",id:null,desc:"A topic-based video playlist for comprehension, grammar, vocabulary and oral forms.",link:"https://flashlearners.com/waec-and-jamb-english-videos/"},
+   {title:"JAMB English topic lessons",by:"O3SCHOOLS",id:null,desc:"Grammar, oral English, comprehension and related practice lessons.",link:"https://o3schools.com/jamb-english-exam-lessons/"}
+  ]
+ }
+};
+function renderVideos(s){
+ const host=document.getElementById("videoContent");
+ host.innerHTML="";
+ const grid=document.createElement("div");grid.className="video-grid";
+ videoLibrary[s].cards.forEach(v=>{
+  const card=document.createElement("article");card.className="video-card";
+  const frame=v.id?`<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}" title="${v.title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`:`<div class="video-frame" style="display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#52657d;font-weight:650">Open the lesson collection<br>from ${v.by}</div>`;
+  card.innerHTML=frame+`<h3>${v.title}</h3><p>Source: ${v.by}</p><p>${v.desc}</p><div class="video-links"><a href="${v.link}" target="_blank" rel="noopener">Open original lesson ↗</a></div>`;
+  grid.appendChild(card);
+ });
+ host.appendChild(grid);
+ const english=document.createElement("p");english.className="muted";english.style.marginTop="14px";
+ english.textContent="The video classroom currently contains a starter selection. It is not yet a complete video for every syllabus topic; the linked lesson libraries provide additional topic coverage.";
+ host.appendChild(english);
+}
+document.getElementById("openVideos").onclick=()=>{document.getElementById("setup").classList.add("hidden");document.getElementById("history").classList.add("hidden");document.getElementById("videos").classList.remove("hidden");renderVideos("Biology");};
+function showHistory(){
+ const panel=$("history"), rows=$("historyRows"), summary=$("historySummary");
+ let list=[];try{list=JSON.parse(localStorage.getItem("jambPrepScores")||"[]");}catch(e){}
+ rows.innerHTML="";
+ if(!list.length){summary.textContent="No completed CBT sessions saved yet. Finish a practice test and your score will appear here.";return;}
+ const best=Math.max(...list.map(x=>Math.round((x.correct/x.total)*100)));
+ const latest=list[list.length-1];
+ summary.innerHTML=`<strong>${list.length} saved session(s)</strong><p>Latest: ${latest.subject} — ${latest.correct}/${latest.total} (${Math.round(latest.correct/latest.total*100)}%). Best score across saved sessions: ${best}%.</p>`;
+ const table=document.createElement("div");
+ list.slice().reverse().forEach((x,i)=>{
+  const row=document.createElement("div");row.className="feedback";
+  row.innerHTML=`<strong>${x.subject} · ${x.correct}/${x.total} (${Math.round(x.correct/x.total*100)}%)</strong><p class="muted">${x.date||"Date not recorded"}</p>`;
+  table.appendChild(row);
+ });
+ rows.appendChild(table);
+}
+document.getElementById("openHistory").onclick=()=>{document.getElementById("setup").classList.add("hidden");document.getElementById("videos").classList.add("hidden");document.getElementById("history").classList.remove("hidden");showHistory();};
+document.getElementById("historyBack").onclick=()=>{document.getElementById("history").classList.add("hidden");document.getElementById("setup").classList.remove("hidden");};
+document.getElementById("clearHistory").onclick=()=>{if(confirm("Clear all saved score history from this browser?")){localStorage.removeItem("jambPrepScores");showHistory();}};
+
+document.getElementById("backSetup").onclick=()=>{document.getElementById("videos").classList.add("hidden");document.getElementById("setup").classList.remove("hidden");};
+document.querySelectorAll("[data-vsubject]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-vsubject]").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderVideos(b.dataset.vsubject);}));
+
+let subject="Biology",mode="instant",index=0,answers={},submitted=false;
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".subject").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".subject").forEach(x=>x.classList.remove("active"));b.classList.add("active");subject=b.dataset.sub;}));
+$("start").onclick=()=>{mode=$("mode").value;index=0;answers={};submitted=false;$("setup").classList.add("hidden");$("results").classList.add("hidden");$("quiz").classList.remove("hidden");render();};
+function render(){const q=bank[subject][index];$("subjectName").textContent=subject;$("counter").textContent=`Question ${index+1} of 20`;$("topic").textContent=q[8];$("answered").textContent=Object.keys(answers).length+" answered";$("bar").style.width=(Object.keys(answers).length/20*100)+"%";$("qtext").textContent=q[0];$("options").innerHTML="";["A","B","C","D"].forEach((letter,i)=>{let btn=document.createElement("button");btn.className="option";btn.innerHTML=`<span class="letter">${letter}.</span><span>${q[i+1]}</span>`;if(answers[index]){if(answers[index]===letter)btn.classList.add("selected");if(mode==="instant"||submitted){if(letter===q[5])btn.classList.add("correct");else if(answers[index]===letter)btn.classList.add("wrong");}}btn.disabled=!!answers[index]||submitted;btn.onclick=()=>choose(letter);$("options").appendChild(btn);});$("prev").disabled=index===0;$("next").textContent=index===19?"Last question":"Next question";$("nav").innerHTML="";bank[subject].forEach((_,i)=>{let b=document.createElement("button");b.textContent=i+1;if(answers[i])b.classList.add("done");if(i===index)b.classList.add("current");b.onclick=()=>{index=i;render()};$("nav").appendChild(b)});showFeedback();}
+function choose(letter){if(answers[index]||submitted)return;answers[index]=letter;render();}
+function showFeedback(){let box=$("feedback");box.className="";box.innerHTML="";if(!answers[index]){box.classList.add("hidden");return;}if(mode==="exam"&&!submitted){box.classList.add("hidden");return;}let q=bank[subject][index],correct=answers[index]===q[5];box.className="feedback "+(correct?"good":"bad");box.innerHTML=`<strong>${correct?"Correct!":"Not quite. Correct answer: "+q[5]}</strong><p>${q[6]}</p><p><strong>Examiner's trap:</strong> ${q[7]}</p>`;}
+$("prev").onclick=()=>{if(index>0){index--;render()}};$("next").onclick=()=>{if(index<19){index++;render()}else{$("nav").scrollIntoView({behavior:"smooth",block:"nearest"})}};
+$("finish").onclick=()=>{submitted=true;let n=Object.keys(answers).length;if(n<20&&!confirm(`You have answered ${n} of 20 questions. Submit anyway?`)){submitted=false;return;}let correct=0;bank[subject].forEach((q,i)=>{if(answers[i]===q[5])correct++});$("quiz").classList.add("hidden");$("results").classList.remove("hidden");$("score").textContent=`${correct} / 20`;$("summary").textContent=`${subject}: ${correct} correct, ${n-correct} answered incorrectly, ${20-n} unanswered. Review the explanations below and note the topics to revisit.`;try{let history=JSON.parse(localStorage.getItem("jambPrepScores")||"[]");history.push({subject,correct,total:20,date:new Date().toLocaleString()});localStorage.setItem("jambPrepScores",JSON.stringify(history.slice(-30)));}catch(e){}$("review").innerHTML="";bank[subject].forEach((q,i)=>{let d=document.createElement("div");d.className="feedback "+(answers[i]===q[5]?"good":"bad");d.innerHTML=`<strong>Q${i+1} · ${answers[i]?`Your answer: ${answers[i]}`:"Not answered"} · Correct: ${q[5]}</strong><p>${q[0]}</p><p>${q[6]}</p><p><strong>Examiner's trap:</strong> ${q[7]}</p>`;$("review").appendChild(d)});};
+$("again").onclick=()=>{$("results").classList.add("hidden");$("setup").classList.remove("hidden")};
+</script>
+</body></html>
